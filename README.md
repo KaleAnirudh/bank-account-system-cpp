@@ -20,22 +20,33 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - Classes and objects
 - Encapsulation (private data, public functions)
 - Constructors
-- `vector` (STL)
+- `vector` (STL), planned for transaction history
 - File handling with `fstream` (planned)
+
+## Project Structure
+
+```
+bank-account-system-cpp/
+├── Bank_Account_System.cpp
+├── README.md
+└── .gitignore
+```
 
 ## How to Compile and Run
 
 Make sure you have a C++ compiler such as `g++` installed.
 
+**Linux / macOS**
+
 ```bash
-g++ main.cpp -o bank
+g++ Bank_Account_System.cpp -o bank
 ./bank
 ```
 
-On Windows:
+**Windows**
 
 ```bash
-g++ main.cpp -o bank.exe
+g++ Bank_Account_System.cpp -o bank.exe
 bank.exe
 ```
 
@@ -51,14 +62,17 @@ bank.exe
 
 - Amounts must be positive.
 - Withdrawals and transfers fail if funds are insufficient.
-- Account numbers are unique 12-digit numbers.
+- Transfers fail if either account doesn't exist or both are the same.
+- Account numbers are unique 12-digit numbers (`long long`).
+- Invalid input must not crash the program.
 
 ## Future Improvements
 
 - PIN-protected accounts
 - Savings and current account types (interest, overdraft)
-- Admin mode
+- Timestamps on transactions
+- Admin mode to list or delete accounts
 
 ## Author
 
-Anirudh Kale
+Anirudh Kale ([@KaleAnirudh](https://github.com/KaleAnirudh))
