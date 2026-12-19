@@ -77,7 +77,7 @@ int main()
     cout<<"Type of Account: ";
     cin>>type;
     cout<<"Account number: ";
-    cin>>acc_num;
+    cin>>acc_num;   //temporary: Bank will generate this later.
     St_amount = get_amount("Starting deposit: ");
     Account b(type, name, acc_num, St_amount);
     b.check_bal();
@@ -88,19 +88,19 @@ int main()
     if(b.withdraw(1000))
         cout<<"Amount withdrawn successfully!"<<endl;
     else
-        cout<<"Invalid amount to withdraw!"<<endl;
+        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
     if(b.deposit(-10000))
         cout<<"Amount is deposited successfully!"<<endl;
     else
         cout<<"Invalid amount to deposit!"<<endl;
     if(b.withdraw(2000))
-        cout<<"Amount withdraw successfully!"<<endl;
+        cout<<"Amount withdrawn successfully!"<<endl;
     else
-        cout<<"Invalid amount to withdraw!"<<endl;
+        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
     if(b.withdraw(1500))
         cout<<"Amount withdrawn successfully!"<<endl;
     else
-        cout<<"Invalid amount to withdraw!"<<endl;
+        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
     a.check_bal();
     if(a.deposit(100))
         cout<<"Amount deposited successfully!"<<endl;
@@ -109,6 +109,6 @@ int main()
     if(a.withdraw(1500))
         cout<<"Amount withdrawn successfully!"<<endl;
     else
-        cout<<"Invalid amount to withdraw!"<<endl;
+        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
     return 0;
 }
