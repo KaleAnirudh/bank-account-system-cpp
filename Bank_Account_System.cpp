@@ -1,7 +1,37 @@
 #include <iostream>
 #include <string>
+#include <vector>
 
 using namespace std;
+
+
+
+class Transaction
+{
+    private:
+    
+    string type;
+    long long amount;
+    long long balance_after;
+    
+    
+    public:
+
+    Transaction(string t, long long amt, long long ba)
+    {
+        type = t;
+        amount = amt;
+        balance_after = ba;
+    }
+
+    void print() const
+    {
+        cout<<"Type: "<<type<<" | "<<"Amount: Rs."<<amount<<" | Balance-After: Rs."<<balance_after<<endl;
+    }
+
+};
+
+
 
 class Account 
 {
@@ -9,6 +39,8 @@ class Account
     string type, name;
     long long acc_num;
     long long balance;
+
+    vector<Transaction> history;
 
     public:
     
@@ -25,6 +57,8 @@ class Account
         if(amt > 0)
         {
             balance += amt;
+            Transaction t("Deposit", amt, balance);
+            history.push_back(t);
             return true;
         }
         else
@@ -36,10 +70,22 @@ class Account
         if(amt <= balance && amt > 0)
         {
             balance -= amt;
+            Transaction t("Withdraw", amt, balance);
+            history.push_back(t);
             return true;
         }
         else
             return false;
+    }
+
+    void ShowHistory()
+    {
+        cout<<"Account Holder Name: "<<name<<endl;
+        cout<<"Account Number: "<<acc_num<<endl;
+        for(const auto& t : history)
+        {
+            t.print();
+        }
     }
 
     Account(string t, string n, long long num, long long bal)
@@ -48,8 +94,12 @@ class Account
         name = n;
         acc_num = num;
         balance = bal;
+        Transaction T("Opening deposit", bal, bal);
+        history.push_back(T);
     }
 };
+
+
 
 long long get_amount(string prompt)
 {
@@ -67,48 +117,55 @@ long long get_amount(string prompt)
     return amt;
 }
 
+long long get_acc_num(string prompt)
+{
+    long long num;
+    cout<<prompt;
+    cin>>num;
+    while(cin.fail() || !(num >= 900000000000 && num <= 999999999999))
+    {
+        cin.clear();
+        cin.ignore(1000, '\n');
+        cout<<"Invalid account number, try again!"<<endl<<"Account number: ";
+        cin>>num;
+    }
+    cin.ignore(1000, '\n');
+    return num;
+}
+
+
+
 int main()
 {
-    Account a("saving", "Anirudh Kale", 952545265789, 10000);
-    string type, name;
-    long long acc_num, St_amount;
-    cout<<"Name of account holder: ";
+    string name, type;
+    cout<<"Enter the name of account holder: ";
     getline(cin, name);
-    cout<<"Type of Account: ";
+    cout<<"Enter account type: ";
     cin>>type;
-    cout<<"Account number: ";
-    cin>>acc_num;   //temporary: Bank will generate this later.
-    St_amount = get_amount("Starting deposit: ");
-    Account b(type, name, acc_num, St_amount);
+    long long acc_num, in_amt;
+    acc_num = get_acc_num("Enter account number to create your account: "); //temp account number for now, further bank will generate it
+    in_amt = get_amount("Enter starting deposit to create your account: ");
+    cout<<"Your account is created!"<<endl;
+
+    Account b(type, name, acc_num, in_amt);
     b.check_bal();
-    if(b.deposit(1500))
-        cout<<"Amount is deposited successfully!"<<endl;
-    else
-        cout<<"Invalid amount to deposit!"<<endl;
-    if(b.withdraw(1000))
-        cout<<"Amount withdrawn successfully!"<<endl;
-    else
-        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
-    if(b.deposit(-10000))
-        cout<<"Amount is deposited successfully!"<<endl;
-    else
-        cout<<"Invalid amount to deposit!"<<endl;
-    if(b.withdraw(2000))
-        cout<<"Amount withdrawn successfully!"<<endl;
-    else
-        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
-    if(b.withdraw(1500))
-        cout<<"Amount withdrawn successfully!"<<endl;
-    else
-        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
-    a.check_bal();
-    if(a.deposit(100))
+
+    long long dept_amount;
+    dept_amount = get_amount("Enter the amount to deposit: ");
+    if (b.deposit(dept_amount))
         cout<<"Amount deposited successfully!"<<endl;
     else
-        cout<<"Invalid amount to deposit!"<<endl;
-    if(a.withdraw(1500))
+        cout<<"Invalid amount to deposit"<<endl;
+    b.check_bal();
+
+    long long wth_amount = get_amount("Enter the amount to withdraw: ");
+    if (b.withdraw(wth_amount))
         cout<<"Amount withdrawn successfully!"<<endl;
-    else
-        cout<<"Insuffiecient balance or Invalid amount!"<<endl;
+    else 
+        cout<<"Insufficient balance or Invalid amount"<<endl;
+    b.check_bal();
+
+    b.ShowHistory();
+
     return 0;
 }
