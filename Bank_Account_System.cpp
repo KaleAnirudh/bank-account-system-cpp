@@ -106,6 +106,7 @@ class Account
 };
 
 
+
 class Bank
 {
     private:
@@ -130,6 +131,51 @@ class Bank
         static mt19937_64 gen(random_device{}());
         uniform_int_distribution<long long> dist(900000000000, 999999999999);
         return dist(gen);
+    }
+
+    long long createAcc(string type, string name, long long amount)
+    {
+        long long num = generateNumber();
+        while(findAccount(num) != -1)
+        {
+            num = generateNumber();
+        }
+        accounts.push_back(Account(type, name, num, amount));
+        return num;
+    }
+
+    bool deposit(long long acc_num, long long amt)
+    {
+        int index = findAccount(acc_num);
+        if(index == -1)
+            return false;
+        return accounts[index].deposit(amt);
+    }
+
+    bool withdraw(long long acc_num, long long amt)
+    {
+        int index = findAccount(acc_num);
+        if(index == -1)
+            return false;
+        return accounts[index].withdraw(amt);
+    }
+
+    bool showBalance(long long acc_num)
+    {
+        int index = findAccount(acc_num);
+        if(index == -1)
+            return false;
+        accounts[index].check_bal();
+        return true;
+    }
+
+    bool showHistory(long long acc_num)
+    {
+        int index = findAccount(acc_num);
+        if(index == -1)
+            return false;
+        accounts[index].ShowHistory();
+        return true;
     }
 };
 
@@ -171,35 +217,38 @@ long long get_acc_num(string prompt)
 
 int main()
 {
+    Bank bank;
     string name, type;
     cout<<"Enter the name of account holder: ";
     getline(cin, name);
     cout<<"Enter account type: ";
     cin>>type;
-    long long acc_num, in_amt;
-    acc_num = get_acc_num("Enter account number to create your account: "); //temp account number for now, further bank will generate it
+    long long in_amt, acc_num;
     in_amt = get_amount("Enter starting deposit to create your account: ");
+    acc_num = bank.createAcc(type, name, in_amt);
     cout<<"Your account is created!"<<endl;
+    cout<<"your created account number: "<<acc_num<<endl;
 
-    Account b(type, name, acc_num, in_amt);
-    b.check_bal();
-
-    long long dept_amount;
-    dept_amount = get_amount("Enter the amount to deposit: ");
-    if (b.deposit(dept_amount))
+    long long num = get_acc_num("Enter account number: ");
+    long long amt = get_amount("Enter amount to deposit: ");
+    if(bank.deposit(num, amt))
         cout<<"Amount deposited successfully!"<<endl;
     else
-        cout<<"Invalid amount to deposit"<<endl;
-    b.check_bal();
+        cout<<"Account not found or Invalid amount"<<endl;
 
-    long long wth_amount = get_amount("Enter the amount to withdraw: ");
-    if (b.withdraw(wth_amount))
+    num = get_acc_num("Enter account number: ");
+    amt = get_amount("Enter amount to withdraw: ");
+    if(bank.withdraw(num, amt))
         cout<<"Amount withdrawn successfully!"<<endl;
-    else 
-        cout<<"Insufficient balance or Invalid amount"<<endl;
-    b.check_bal();
+    else
+        cout<<"Account not found, Insufficient Balance or Invalid amount"<<endl;
 
-    b.ShowHistory();
-
+    num = get_acc_num("Enter account number: ");
+    if(!(bank.showBalance(num)))
+        cout<<"Account not found"<<endl;
+    
+    num = get_acc_num("Enter account number: ");
+    if(!(bank.showHistory(num)))
+        cout<<"Account not found"<<endl;
     return 0;
 }
