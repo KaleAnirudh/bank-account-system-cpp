@@ -1,6 +1,7 @@
 #include <iostream>
 #include <string>
 #include <vector>
+#include <random>
 
 using namespace std;
 
@@ -88,6 +89,11 @@ class Account
         }
     }
 
+    long long getAccNum()const
+    {
+        return acc_num;
+    }
+
     Account(string t, string n, long long num, long long bal)
     {
         type = t;
@@ -96,6 +102,34 @@ class Account
         balance = bal;
         Transaction T("Opening deposit", bal, bal);
         history.push_back(T);
+    }
+};
+
+
+class Bank
+{
+    private:
+
+    vector<Account> accounts;
+
+    
+    public:
+
+    int findAccount(long long Acc_num) const
+    {
+        for(size_t i = 0; i < accounts.size(); i++)
+        {   
+            if(accounts[i].getAccNum() == Acc_num)
+                return i;
+        }
+        return -1;
+    }
+
+    long long generateNumber()
+    {
+        static mt19937_64 gen(random_device{}());
+        uniform_int_distribution<long long> dist(900000000000, 999999999999);
+        return dist(gen);
     }
 };
 
