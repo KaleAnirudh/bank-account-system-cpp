@@ -12,7 +12,8 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - [x] User-driven deposit and withdraw in `main()`
 - [x] Account number input validated to the 12-digit range (900000000000 to 999999999999)
 - [x] Transaction history for each account
-- [ ] Bank class to manage multiple accounts
+- [x] Bank class with account search and random number generation
+- [ ] Bank creates accounts and `main()` uses it
 - [ ] Unique 12-digit account number generation (by Bank)
 - [ ] Money transfer between accounts
 - [ ] Menu-driven interface
@@ -27,6 +28,7 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - Each account owns its history as a `vector<Transaction>`, starting with an "Opening deposit" line.
 - Failed deposits and withdrawals are not recorded.
 - `get_amount` and `get_acc_num` keep asking until the user enters a valid value, without crashing or looping forever on letters.
+- `Bank` class holds a `vector<Account>`, finds an account by number with `findAccount` (returns the position, or -1), and generates random 12-digit numbers with `generateNumber`.
 
 ## Concepts Used
 
@@ -35,9 +37,11 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - Constructors
 - Returning `bool` to report success or failure
 - Input validation with `cin.fail()`, `cin.clear()`, and `cin.ignore()`
-- `vector` (STL) for transaction history
+- `vector` (STL) for transaction history and account storage
 - Range-based `for` loop with `const auto&`
 - `const` member functions
+- Linear search over a `vector`
+- Random number generation with `<random>` (`mt19937_64`, `uniform_int_distribution`)
 - File handling with `fstream` (planned)
 
 ## Project Structure
@@ -73,9 +77,9 @@ bank.exe
 |---|---|
 | `Transaction` | Records one history line: type, amount, and balance after. Prints itself with `print()`. |
 | `Account` | Stores holder name, account type, account number, balance, and its own history. Handles deposit, withdraw, and history display. |
+| `Bank` | Holds all accounts. Finds an account by number and generates random 12-digit numbers. Account creation, transfers, and file storage are planned. |
 | `get_amount` | Reads an amount and repeats until it is a valid positive number. |
 | `get_acc_num` | Reads an account number and repeats until it is within the 12-digit range. |
-| `Bank` (planned) | Holds all accounts, generates unique account numbers, handles transfers and file storage. |
 
 ## Rules
 
