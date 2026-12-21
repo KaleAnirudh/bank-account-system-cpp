@@ -177,6 +177,21 @@ class Bank
         accounts[index].ShowHistory();
         return true;
     }
+
+    bool transfer(long long acc_num1, long long acc_num2, long long amt)
+    {
+        if(findAccount(acc_num1) != -1 && findAccount(acc_num2) != -1)
+        {
+            if(acc_num1 == acc_num2)
+                return false;
+            if(withdraw(acc_num1, amt))
+            {
+                deposit(acc_num2, amt);
+                return true;
+            }
+        }
+        return false;
+    }
 };
 
 
@@ -219,36 +234,88 @@ int main()
 {
     Bank bank;
     string name, type;
-    cout<<"Enter the name of account holder: ";
+    cout<<"For Account 1: "<<endl;
+    cout<<"Enter account holder name: ";
     getline(cin, name);
     cout<<"Enter account type: ";
     cin>>type;
-    long long in_amt, acc_num;
-    in_amt = get_amount("Enter starting deposit to create your account: ");
-    acc_num = bank.createAcc(type, name, in_amt);
-    cout<<"Your account is created!"<<endl;
-    cout<<"your created account number: "<<acc_num<<endl;
+    long long acc_num1, acc_num2, in_amt1, in_amt2, amt;
+    in_amt1 = get_amount("Enter inital ammount to create your account: ");
+    acc_num1 = bank.createAcc(type, name, in_amt1);
 
-    long long num = get_acc_num("Enter account number: ");
-    long long amt = get_amount("Enter amount to deposit: ");
-    if(bank.deposit(num, amt))
-        cout<<"Amount deposited successfully!"<<endl;
+    cout<<endl<<"For Account 2: "<<endl;
+    cout<<"Enter account holder name: ";
+    getline(cin, name);
+    cout<<"Enter account type: ";
+    cin>>type;
+    in_amt2 = get_amount("Enter inital deposite to create account: ");
+    acc_num2 = bank.createAcc(type, name, in_amt2);
+
+    amt = get_amount("Enter amount to transfer: ");
+    if(bank.transfer(acc_num1, acc_num2, amt))
+    {
+        cout<<"Amount Transfered successfully!"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);   
+    }
     else
-        cout<<"Account not found or Invalid amount"<<endl;
+    {
+        cout<<"Insuffiecient balance or invalid amount or invalid account number"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);
+    }
 
-    num = get_acc_num("Enter account number: ");
-    amt = get_amount("Enter amount to withdraw: ");
-    if(bank.withdraw(num, amt))
-        cout<<"Amount withdrawn successfully!"<<endl;
+    amt = get_amount("Enter amount to transfer: ");
+    if(bank.transfer(acc_num1, acc_num2, amt))
+    {
+        cout<<"Amount Transfered successfully!"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);
+    } 
+    else    
+    {
+        cout<<"Insufficient balance or invalid amount or invalid account number"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);
+    }
+
+    amt = get_amount("Enter amount to transfer: ");
+    if(bank.transfer(acc_num1, acc_num2, amt))
+    {
+        cout<<"Amount Transfered successfully!"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);   
+    }
     else
-        cout<<"Account not found, Insufficient Balance or Invalid amount"<<endl;
+    {
+        cout<<"Insuffiecient balance or invalid amount or invalid account number"<<endl;
+        bank.showBalance(acc_num1);
+        bank.showBalance(acc_num2);
+    }
 
-    num = get_acc_num("Enter account number: ");
-    if(!(bank.showBalance(num)))
-        cout<<"Account not found"<<endl;
+    amt = get_amount("Enter amount to transfer: ");
+    if(bank.transfer(acc_num1, acc_num1, amt))
+    {
+        cout<<"Amount Transfered successfully!"<<endl;
+        bank.showBalance(acc_num1);
+    }
+    else
+    {
+        cout<<"Insuffiecient balance or invalid amount or invalid account number"<<endl;
+        bank.showBalance(acc_num1);
+    }
+
+    amt = get_amount("Enter amount to transfer: ");
+    if(bank.transfer(acc_num1, 987456321000, amt))
+    {
+        cout<<"Amount Transfered successfully!"<<endl;
+        bank.showBalance(acc_num1);
+    }
+    else
+    {
+        cout<<"Insuffiecient balance or invalid amount or invalid account number"<<endl;
+        bank.showBalance(acc_num1);
+    }
     
-    num = get_acc_num("Enter account number: ");
-    if(!(bank.showHistory(num)))
-        cout<<"Account not found"<<endl;
     return 0;
 }
