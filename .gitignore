@@ -15,3 +15,10 @@
 # OS files
 .DS_Store
 Thumbs.db
+
+# Saved bank data (never commit account data)
+bank.txt
+backup.txt
+backup_safe.txt
+test.txt
+test2.txt
