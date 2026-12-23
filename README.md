@@ -2,7 +2,7 @@
 
 A console-based banking system built in C++ using Object-Oriented Programming. This is a beginner project to practice classes, objects, and file handling.
 
-> 🚧 **Status:** Work in progress
+> 🚧 **Status:** Work in progress (core features complete)
 
 ## Features
 
@@ -18,8 +18,10 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - [x] Money transfer between accounts
 - [x] Menu-driven interface
 - [x] Input validation for menu choices and account type
+- [x] Save all accounts to a file on exit
+- [x] Load all accounts from the file on startup
 - [ ] Input validation for account holder name (empty names)
-- [ ] Save and load data from a file
+- [ ] Guard against damaged or empty lines in the data file
 
 ## Current Progress
 
@@ -33,16 +35,19 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - `Bank` generates random 12-digit account numbers with `generateNumber` and guarantees uniqueness in `createAcc` by generating again if a number already exists.
 - `Bank` provides `deposit`, `withdraw`, `showBalance`, and `showHistory`. Each one finds the account by number and passes the work to it, and returns `false` if the account doesn't exist.
 - `Bank::transfer` checks that both accounts exist, that they are different, and that the withdraw from the sender succeeds, and only then deposits into the receiver. A failed transfer changes nothing.
-- A menu loop in `main()` shows seven options (create account, deposit, withdraw, transfer, show balance, statement, exit) and repeats until the user chooses Exit.
+- A menu loop in `main()` shows seven options and repeats until the user chooses Exit.
 - Invalid menu input such as letters or out-of-range numbers is discarded and the menu is shown again.
 - Each option checks that the account exists before asking for an amount, and shows a clear message if it does not.
 - Account type is chosen from a small menu (Saving or Current) instead of free text.
+- On Exit, `Bank::saveFile` writes every account and its full history to `bank.txt`. Each class writes its own part: `Bank` opens the file, `Account` writes its block, and `Transaction` writes one history line.
+- On startup, `Bank::loadFile` reads `bank.txt` and rebuilds every account with its history, before the menu appears. If the file does not exist yet, the bank starts empty.
+- Loaded accounts are built with a second constructor that does not add a new "Opening deposit" record, and `AddRecord` restores the saved history.
 
 ## Concepts Used
 
 - Classes and objects
 - Encapsulation (private data, public functions)
-- Constructors
+- Constructors and constructor overloading
 - Returning `bool` to report success or failure
 - Input validation with `cin.fail()`, `cin.clear()`, and `cin.ignore()`
 - Handling leftover input between `cin >>` and `getline`
@@ -54,7 +59,9 @@ A console-based banking system built in C++ using Object-Oriented Programming. T
 - Delegation: Bank finds the account, the Account does the work
 - Check everything first, move money last (safe transfer order)
 - Menu loop with `while` and `switch`
-- File handling with `fstream` (planned)
+- File output with `ofstream` and file input with `ifstream`
+- Reading a file line by line with `getline`
+- Parsing text with `substr` and `find`, and converting with `stoll`
 
 ## Project Structure
 
@@ -64,6 +71,8 @@ bank-account-system-cpp/
 ├── README.md
 └── .gitignore
 ```
+
+`bank.txt` is created by the program when you exit. It holds account data, so it is not stored in the repository.
 
 ## How to Compile and Run
 
@@ -83,6 +92,8 @@ g++ Bank_Account_System.cpp -o bank.exe
 bank.exe
 ```
 
+Choose option 7 (Exit) to save your data. Closing the window without choosing Exit does not save.
+
 ## Menu
 
 ```
@@ -95,31 +106,49 @@ bank.exe
 7. Exit from Bank
 ```
 
+## Data File Format
+
+Accounts are saved to `bank.txt`. Each account is a block that starts with a marker line:
+
+```
+===ACCOUNT===
+Name: Anirudh Kale
+Type: Saving
+Number: 933636694511
+Balance: 600
+History:
+Opening deposit|500|500
+Deposit|200|700
+Withdraw|100|600
+```
+
+Each history line is `type|amount|balance after`.
+
 ## Design
 
 | Class / Function | Responsibility |
 |---|---|
-| `Transaction` | Records one history line: type, amount, and balance after. Prints itself with `print()`. |
-| `Account` | Stores holder name, account type, account number, balance, and its own history. Handles deposit, withdraw, and history display. |
-| `Bank` | Holds all accounts. Creates accounts with unique random numbers, finds accounts, and handles deposit, withdraw, transfer, balance, and history by account number. |
+| `Transaction` | Records one history line: type, amount, and balance after. Prints itself and writes itself to the file. |
+| `Account` | Stores holder name, account type, account number, balance, and its own history. Handles deposit, withdraw, history display, and writing its own block to the file. |
+| `Bank` | Holds all accounts. Creates accounts with unique random numbers, finds accounts, handles deposit, withdraw, transfer, balance, and history by account number, and saves and loads the data file. |
 | `get_amount` | Reads an amount and repeats until it is a valid positive number. |
 | `get_acc_num` | Reads an account number and repeats until it is within the 12-digit range. |
-| `main()` | Runs the menu loop, reads the user's choices, and calls the Bank functions. |
+| `main()` | Loads the data, runs the menu loop, calls the Bank functions, and saves on exit. |
 
 ## Rules
 
 - Amounts must be positive.
 - Withdrawals fail if funds are insufficient.
 - Account numbers are 12-digit numbers (`long long`).
-- Account numbers generated by Bank are unique.
+- Account numbers generated by Bank are unique, including against loaded accounts.
 - Operations on an account number that doesn't exist are refused with a message.
 - Transfers fail if either account doesn't exist, if both are the same, or if the sender has insufficient balance.
 - Invalid input must not crash the program.
 
 ## Future Improvements
 
-- Save and load data from a file (each account block starts with an `Account` marker, one history record per line)
 - Reject empty account holder names
+- Handle damaged or empty lines in the data file
 - Date and time on each transaction
 - Other account number and holder name on transfer lines
 - PIN-protected accounts
