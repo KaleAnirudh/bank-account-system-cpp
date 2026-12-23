@@ -3,6 +3,7 @@
 #include <vector>
 #include <random>
 #include <cstdlib>
+#include <fstream>
 
 using namespace std;
 
@@ -31,6 +32,10 @@ class Transaction
         cout<<"Type: "<<type<<" | "<<"Amount: Rs."<<amount<<" | Balance-After: Rs."<<balance_after<<endl;
     }
 
+    void saveFile(ofstream& out) const
+    {
+        out<<type<<"|"<<amount<<"|"<<balance_after<<endl;
+    }
 };
 
 
@@ -103,6 +108,34 @@ class Account
         balance = bal;
         Transaction T("Opening deposit", bal, bal);
         history.push_back(T);
+    }
+
+    void saveFile(ofstream& out) const
+    {
+        out<<"===ACCOUNT==="<<endl;
+        out<<"Name: "<<name<<endl;
+        out<<"Type: "<<type<<endl;
+        out<<"Number: "<<acc_num<<endl;
+        out<<"Balance: "<<balance<<endl;
+        out<<"History:"<<endl;
+        for(const auto& t : history)
+        {
+            t.saveFile(out);
+        }
+    }
+
+    void AddRecord(string type, long long amt, long long after_balance)
+    {
+        Transaction t(type, amt, after_balance);
+        history.push_back(t);
+    }
+
+    Account(string t, string n, long long num, long long bal, bool fromfile)
+    {
+        type = t;
+        name = n;
+        acc_num = num;
+        balance = bal;
     }
 };
 
@@ -193,6 +226,56 @@ class Bank
         }
         return false;
     }
+
+    void saveFile()
+    {
+        ofstream out("bank.txt");
+        for(const auto& t : accounts)
+        {
+            t.saveFile(out);
+        }
+        out.close();
+    }
+
+    void loadFile()
+    {
+        ifstream in("bank.txt");
+        if(!in)
+            return;
+        string line, name, type;
+        long long number = 0, balance = 0;
+        while(getline(in, line))
+        {
+            if(line.substr(0, 6) == "Name: ")
+                name = line.substr(6);
+            else if(line.substr(0, 6) == "Type: ")
+                type = line.substr(6);
+            else if(line.substr(0, 8) == "Number: ")
+                number = stoll(line.substr(8));
+            else if(line.substr(0, 9) == "Balance: ")
+                balance = stoll(line.substr(9));
+            else if(line.substr(0, 8) == "History:")
+            {
+                accounts.push_back(Account(type, name, number, balance, true));
+            }
+            else if(line == "===ACCOUNT===")
+            {
+
+            }
+            else
+            {
+                size_t p1 = line.find('|');
+                size_t p2 = line.find('|', p1 + 1);
+                string rtype;
+                long long amt = 0, bal = 0;
+                rtype = line.substr(0, p1);
+                amt = stoll(line.substr(p1+1, p2 - p1 - 1));
+                bal = stoll(line.substr(p2+1));
+                accounts.back().AddRecord(rtype, amt, bal);
+            }
+        }
+        in.close();
+    }
 };
 
 
@@ -234,10 +317,12 @@ long long get_acc_num(string prompt)
 int main()
 {
     Bank bank;
+    bank.loadFile();
     cout<<"----------- ABC BANK -----------\n";
     cout<<"\nHow can we help you?\n";
 
-    while(true)
+    bool running = true;
+    while(running)
     {
         cout<<"1. Create a New Account\n";
         cout<<"2. Deposit Money\n";
@@ -260,7 +345,7 @@ int main()
                 getline(cin, name);
                 while(true)
                 {
-                    cout<<"Choose type of your account: ";
+                    cout<<"Choose type of your account: \n";
                     cout<<"1. Saving\n2. Current\n";
                     int c;
                     cin>>c;
@@ -392,7 +477,8 @@ int main()
             break;
 
         case 7:
-            exit(0);
+            running = false;
+            break;
             
         default:
             cout<<"Invalid choice chosen, try again!\n";
@@ -401,5 +487,7 @@ int main()
             break;
         }
     }
+
+    bank.saveFile();
     return 0;
 }
