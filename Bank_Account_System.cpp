@@ -2,8 +2,9 @@
 #include <string>
 #include <vector>
 #include <random>
-#include <cstdlib>
 #include <fstream>
+#include <cctype>
+#include <exception>
 
 using namespace std;
 
@@ -246,32 +247,47 @@ class Bank
         long long number = 0, balance = 0;
         while(getline(in, line))
         {
-            if(line.substr(0, 6) == "Name: ")
-                name = line.substr(6);
-            else if(line.substr(0, 6) == "Type: ")
-                type = line.substr(6);
-            else if(line.substr(0, 8) == "Number: ")
-                number = stoll(line.substr(8));
-            else if(line.substr(0, 9) == "Balance: ")
-                balance = stoll(line.substr(9));
-            else if(line.substr(0, 8) == "History:")
+            if(line.empty())
+                continue;
+
+            try
             {
-                accounts.push_back(Account(type, name, number, balance, true));
+                if(line.substr(0, 6) == "Name: ")
+                    name = line.substr(6);
+                else if(line.substr(0, 6) == "Type: ")
+                    type = line.substr(6);
+                else if(line.substr(0, 8) == "Number: ")
+                    number = stoll(line.substr(8));
+                else if(line.substr(0, 9) == "Balance: ")
+                    balance = stoll(line.substr(9));
+                else if(line.substr(0, 8) == "History:")
+                {
+                    accounts.push_back(Account(type, name, number, balance, true));
+                }
+                else if(line == "===ACCOUNT===")
+                {
+
+                }
+                else
+                {
+                    size_t p1 = line.find('|');
+                    if(p1 == string::npos)
+                        continue;
+                    size_t p2 = line.find('|', p1 + 1);
+                    if(p2 == string::npos)
+                        continue;
+                    if(accounts.empty())
+                        continue;
+
+                    string rtype = line.substr(0, p1);
+                    long long amt = stoll(line.substr(p1 + 1, p2 - p1 - 1));
+                    long long bal = stoll(line.substr(p2 + 1));
+                    accounts.back().AddRecord(rtype, amt, bal);
+                }
             }
-            else if(line == "===ACCOUNT===")
+            catch(const exception&)
             {
 
-            }
-            else
-            {
-                size_t p1 = line.find('|');
-                size_t p2 = line.find('|', p1 + 1);
-                string rtype;
-                long long amt = 0, bal = 0;
-                rtype = line.substr(0, p1);
-                amt = stoll(line.substr(p1+1, p2 - p1 - 1));
-                bal = stoll(line.substr(p2+1));
-                accounts.back().AddRecord(rtype, amt, bal);
             }
         }
         in.close();
@@ -312,6 +328,20 @@ long long get_acc_num(string prompt)
     return num;
 }
 
+bool valid_name(const string& s)
+{
+    for(char c : s)
+    {
+        if(!isalpha((unsigned char)c) && c != ' ')
+        {
+            return false;
+        }
+    }
+    if(s.find_first_not_of(' ') == string :: npos)
+        return false;
+    return true;
+}
+
 
 
 int main()
@@ -340,9 +370,15 @@ int main()
             {
                 string name, type;
                 long long acc_num, in_amt;
-                cout<<"Enter name of account holder: ";
                 cin.ignore(1000, '\n');
-                getline(cin, name);
+                while(true)
+                {
+                    cout<<"Enter name of Account Holder: ";
+                    getline(cin, name);
+                    if(valid_name(name))
+                        break;
+                    cout<<"Name must contain only letters and spaces\n";
+                }
                 while(true)
                 {
                     cout<<"Choose type of your account: \n";
